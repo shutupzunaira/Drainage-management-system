@@ -6,6 +6,26 @@ Campus drains, manholes, sumps, rainwater pits and ponds get blocked or stagnant
 
 > **Deploying?** Follow [DEPLOYMENT.md](DEPLOYMENT.md). **Testing / demo script?** See [TESTING.md](TESTING.md).
 
+## Course project
+
+Continuous Comprehensive Assessment (CCA) team project · **Software Engineering and Project Management** · Course instructor: Prof. Gururaj P · V Semester, Academic Year 2026-27.
+
+| Member | Role |
+|---|---|
+| G Lohit Ganesh Naidu | Team Lead, Back End (Flask) and GitHub |
+| Anjali Singh | Requirements, DFDs and Documentation |
+| Tejas H K | Database Design and Testing |
+| Syeda Zunaira | Front End (UI), Trello Board and Presentation |
+
+| Project artefact | Where |
+|---|---|
+| Requirements (FR1–FR14, NFRs, scoring rule, traceability to code) | [requirements/](requirements/) |
+| Process model, WBS, Gantt chart, milestones, risks | [planning/](planning/) |
+| DFDs, sequence, state and architecture diagrams, data dictionary | [diagrams/](diagrams/) |
+| Final report (PDF) | [report/](report/) |
+| Presentation slides | [presentation/](presentation/) |
+| Task tracking | [GitHub issues](https://github.com/shutupzunaira/Drainage-management-system/issues?q=label%3Atrello-card) and [milestones M1–M6](https://github.com/shutupzunaira/Drainage-management-system/milestones), mirroring the team Trello board |
+
 ---
 
 ## Features
@@ -136,10 +156,21 @@ campus-water-drainage-log-portal/
 ├── database/schema.sql       MySQL script generated from the migration
 ├── deploy/                   docker-compose.prod.yml, nginx.conf, portal.service, backup.sh
 ├── .github/workflows/        ci.yml, cron.yml, backup.yml, lighthouse.yml
+├── requirements/             requirement list, stakeholders, traceability to code and tests
+├── planning/                 process model, WBS, Gantt chart, milestones, risk list
+├── diagrams/                 DFD Level 0/1/2, sequence, state, architecture, data dictionary
+├── report/                   final project report (PDF)
+├── presentation/             presentation slides
 ├── render.yaml               Render Blueprint for the API
-├── docker-compose.yml        local stack
-└── requirements/ planning/ diagrams/ report/ presentation/   (report placeholders)
+└── docker-compose.yml        local stack
 ```
+
+## Project management
+
+- **Process model:** Incremental — common requirements and planning first, then three increments, each designed, built and tested ([planning/process-model.md](planning/process-model.md)).
+- **Milestones:** M1 Requirements finalised → M2 Design complete → M3 Increment 1 → M4 Increment 2 → M5 Increment 3 and pilot run → M6 Final submission, tracked as [GitHub milestones](https://github.com/shutupzunaira/Drainage-management-system/milestones).
+- **Board:** a Trello board with Backlog, To Do, In Progress, Review and Done columns. Each WBS task is a card, and each card has a matching GitHub issue labelled `trello-card`.
+- **Working method:** `main` only holds reviewed, working code and is protected. Work happens on branches (`feature/…`, `docs/…`), each change goes through a pull request that CI must pass and another member reviews, and the PR closes its issue (`Closes #n`). Passwords, email credentials and real user data are never committed; they live in local `.env` files listed in `.gitignore`.
 
 ## Assumptions
 
@@ -169,4 +200,4 @@ Business rules, roles, data fields, scoring and complaint states follow the appr
 
 Flask · React · html5-qrcode · Leaflet · map data © OpenStreetMap contributors (ODbL) · Recharts · Framer Motion · React Three Fiber · Radix UI · TanStack Query · Lenis · lucide.
 
-**Team:** G Lohit Ganesh Naidu (Team Lead, Back End) · Anjali Singh (Requirements & Documentation) · Tejas H K (Database & Testing) · Syeda Zunaira (Front End & Presentation).
+**Team:** G Lohit Ganesh Naidu (Team Lead, Back End and GitHub) · Anjali Singh (Requirements, DFDs and Documentation) · Tejas H K (Database Design and Testing) · Syeda Zunaira (Front End, Trello Board and Presentation).
