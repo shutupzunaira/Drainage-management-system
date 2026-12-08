@@ -49,15 +49,18 @@ erDiagram
   complaints ||--o{ complaint_history : records
   complaints ||--o{ email_queue : triggers
 
-  users { int user_id PK
+  users {
+    int user_id PK
     string name
     string email_id UK
     string password_hash
     string role
     string department
     bool is_active
-    datetime created_at }
-  sites { string site_id PK
+    datetime created_at
+  }
+  sites {
+    string site_id PK
     string site_name
     string site_type
     string location
@@ -66,8 +69,10 @@ erDiagram
     string qr_code
     string current_status
     bool is_active
-    datetime created_at }
-  health_logs { int log_id PK
+    datetime created_at
+  }
+  health_logs {
+    int log_id PK
     string site_id FK
     int user_id FK
     datetime date_time
@@ -84,8 +89,10 @@ erDiagram
     int health_score
     string status
     bool is_valid
-    int complaint_id FK }
-  complaints { int complaint_id PK
+    int complaint_id FK
+  }
+  complaints {
+    int complaint_id PK
     string site_id FK
     int log_id FK
     int assigned_to FK
@@ -96,15 +103,19 @@ erDiagram
     datetime resolved_at
     datetime closed_at
     string remarks
-    string after_photo_path }
-  complaint_history { int id PK
+    string after_photo_path
+  }
+  complaint_history {
+    int id PK
     int complaint_id FK
     string from_status
     string to_status
     int changed_by FK
     string remarks
-    datetime changed_at }
-  email_queue { int id PK
+    datetime changed_at
+  }
+  email_queue {
+    int id PK
     string to_email
     string subject
     text body_html
@@ -113,15 +124,18 @@ erDiagram
     int attempts
     bool sent
     text last_error
-    datetime created_at }
-  notifications { int id PK
+    datetime created_at
+  }
+  notifications {
+    int id PK
     int user_id FK
     string title
     string body
     string link
     string kind
     bool is_read
-    datetime created_at }
+    datetime created_at
+  }
 ```
 
 `notifications` is the one table added beyond the report's data model; it backs the in-app notification bell. Indexes exist on `health_logs(site_id, date_time)` and `complaints(site_id, status)`.
