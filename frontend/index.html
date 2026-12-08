@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AquaTrace — Campus Water Health · BMSIT&amp;M</title>
+    <meta
+      name="description"
+      content="AquaTrace lets BMSIT&M students and staff scan a QR code at any drain, manhole, sump, rainwater pit or pond, log its condition in under a minute and get problems fixed within 48 hours."
+    />
+    <meta name="theme-color" content="#04111f" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:title" content="AquaTrace — Campus Water Health" />
+    <meta property="og:description" content="Scan → Log → Fix. Campus water body & drainage health log portal for BMSIT&M." />
+    <meta property="og:type" content="website" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("aquatrace-theme");
+          if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>AquaTrace needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,73 @@
+# Local development stack: MySQL 8 + API + Vite dev server + Mailpit (catches emails).
+#   docker compose up --build
+#   docker compose exec backend flask seed --yes      # demo data (password Demo@123)
+# App: http://localhost:5173   API docs: http://localhost:8000/api/docs   Mail: http://localhost:8025
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: aquatrace
+      MYSQL_USER: aquatrace
+      MYSQL_PASSWORD: aquatrace
+      MYSQL_ROOT_PASSWORD: rootpass
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports: ["3306:3306"]
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-prootpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1025:1025"]
+
+  backend:
+    build: ./backend
+    environment: &backend-env
+      APP_ENV: development
+      DATABASE_URL: mysql://aquatrace:aquatrace@mysql:3306/aquatrace
+      FRONTEND_URL: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5173
+      STORAGE_BACKEND: local
+      UPLOAD_DIR: /app/uploads
+      MAIL_BACKEND: smtp
+      MAIL_SERVER: mailpit
+      MAIL_PORT: "1025"
+      MAIL_DEFAULT_SENDER: AquaTrace <no-reply@aquatrace.local>
+      CRON_SECRET: local-cron-secret
+      ALLOW_DEMO_RESET: "1"
+      SEED_DEMO_IF_EMPTY: "1"
+      JWT_COOKIE_SECURE: "0"
+    ports: ["8000:8000"]
+    volumes: [uploads:/app/uploads]
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  scheduler:
+    build: ./backend
+    command: ["python", "run_scheduler.py"]
+    environment:
+      <<: *backend-env
+      RUN_SCHEDULER: "1"
+    volumes: [uploads:/app/uploads]
+    depends_on:
+      backend: { condition: service_started }
+
+  frontend:
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_DEV_API_PROXY: http://backend:8000
+    ports: ["5173:5173"]
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+    depends_on: [backend]
+
+volumes:
+  mysql-data:
+  uploads:
+  frontend-node-modules:

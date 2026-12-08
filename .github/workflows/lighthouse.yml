@@ -1,0 +1,65 @@
+# Lighthouse (mobile) on the production build with a seeded API.
+# Landing is public; the log page needs a session, so a small Puppeteer script logs in first.
+name: Lighthouse
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["frontend/**"]
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env: { MYSQL_DATABASE: aquatrace, MYSQL_ROOT_PASSWORD: root }
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      APP_ENV: development
+      FLASK_APP: wsgi.py
+      DATABASE_URL: "mysql://root:root@127.0.0.1:3306/aquatrace"
+      FRONTEND_URL: http://localhost:4173
+      RATELIMIT_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Start API
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          flask db upgrade && flask seed --yes
+          nohup gunicorn -c gunicorn.conf.py wsgi:app > ../api.log 2>&1 &
+      - name: Build and serve (compressed, like the CDN)
+        working-directory: frontend
+        run: |
+          npm ci && npm run build
+          nohup npx vite preview --port 4173 --strictPort > ../web.log 2>&1 &
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://localhost:4173/api/v1/health
+      - name: Login script for the log page
+        run: |
+          cat > lh-login.cjs <<'JS'
+          module.exports = async (browser) => {
+            const page = await browser.newPage();
+            await page.goto("http://localhost:4173/login");
+            await page.type("#email", "student1@bmsit.in");
+            await page.type("#password", "Demo@123");
+            await Promise.all([page.waitForNavigation(), page.click("button[type=submit]")]);
+            await page.close();
+          };
+          JS
+      - uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            http://localhost:4173/
+            http://localhost:4173/log/DR-01
+          puppeteerScript: ./lh-login.cjs
+          runs: 3
+          uploadArtifacts: true
+          temporaryPublicStorage: false

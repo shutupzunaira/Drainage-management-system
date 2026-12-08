@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}
+{% block title %}Complaint #{{ complaint.complaint_id }} assigned{% endblock %}
+{% block heading %}Complaint #{{ complaint.complaint_id }} is assigned to you{% endblock %}
+{% block body %}
+<p style="margin:0 0 12px;">You have a new maintenance task at <strong>{{ site.site_id }} · {{ site.site_name }}</strong>.</p>
+<p style="margin:0 0 4px;">Open <em>My Tasks</em>, tap <strong>Start work</strong> when you begin, and <strong>Mark resolved</strong> with an after-photo when done.</p>
+{% endblock %}
+{% block cta %}<a href="{{ tasks_url }}" style="display:inline-block;background:#0891b2;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">Open My Tasks →</a>{% endblock %}

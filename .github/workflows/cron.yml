@@ -1,0 +1,36 @@
+# Free Render instances sleep, so APScheduler can't be trusted there.
+# GitHub Actions calls the protected cron endpoints instead (and keeps the API warm).
+# Secrets: API_BASE_URL (e.g. https://aquatrace-api.onrender.com) and CRON_SECRET.
+name: Scheduled jobs
+
+on:
+  schedule:
+    - cron: "5 * * * *"      # hourly: escalate complaints past their 48 h deadline
+    - cron: "*/10 * * * *"   # every 10 min: retry failed emails
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Which job to run"
+        type: choice
+        options: [escalate, retry-emails]
+        default: escalate
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pick job
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "job=${{ inputs.job }}" >> "$GITHUB_OUTPUT";
+          elif [ "${{ github.event.schedule }}" = "5 * * * *" ]; then echo "job=escalate" >> "$GITHUB_OUTPUT";
+          else echo "job=retry-emails" >> "$GITHUB_OUTPUT"; fi
+      - name: Call API (waits for a sleeping instance to wake)
+        env:
+          API: ${{ secrets.API_BASE_URL }}
+          SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          test -n "$API" || { echo "::error::Set the API_BASE_URL secret"; exit 1; }
+          curl -fsS --retry 6 --retry-all-errors --retry-delay 15 --max-time 90 \
+            -X POST -H "X-Cron-Secret: $SECRET" "$API/api/v1/cron/${{ steps.pick.outputs.job }}"

@@ -1,0 +1,19 @@
+# systemd unit: keeps the self-hosted stack running across reboots.
+#   sudo cp deploy/portal.service /etc/systemd/system/aquatrace.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aquatrace
+[Unit]
+Description=AquaTrace Campus Water Health portal (docker compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/campus-water-drainage-log-portal/deploy
+ExecStart=/usr/bin/docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+ExecStop=/usr/bin/docker compose -f docker-compose.prod.yml --env-file .env.prod down
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

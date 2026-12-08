@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}
+{% block title %}Complaint #{{ complaint.complaint_id }} escalated{% endblock %}
+{% block heading %}<span style="display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;vertical-align:middle;">! Escalated</span>&nbsp; Complaint #{{ complaint.complaint_id }} is overdue{% endblock %}
+{% block body %}
+<p style="margin:0 0 12px;">Complaint #{{ complaint.complaint_id }} at <strong>{{ site.site_id }}</strong> was not resolved within 48 hours and has been escalated.</p>
+<p style="margin:0 0 4px;">{% if complaint.assignee %}It was assigned to {{ complaint.assignee.name }}.{% else %}It was never assigned.{% endif %} Please reassign it; the new deadline will be 48 hours from reassignment.</p>
+{% endblock %}
+{% block cta %}<a href="{{ complaint_url }}" style="display:inline-block;background:#d97706;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">Reassign now →</a>{% endblock %}

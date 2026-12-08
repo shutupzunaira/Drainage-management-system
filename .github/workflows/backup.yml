@@ -1,0 +1,32 @@
+# Daily logical backup of the hosted MySQL/TiDB database, kept 7 days as a workflow artifact
+# (artifacts are private to repository collaborators).
+# Secrets: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME
+name: Database backup
+
+on:
+  schedule:
+    - cron: "30 20 * * *"   # 02:00 IST
+  workflow_dispatch:
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install MySQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mysql-client
+      - name: mysqldump
+        env:
+          MYSQL_PWD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          STAMP=$(date -u +%Y%m%d-%H%M)
+          mysqldump --host="${{ secrets.DB_HOST }}" --port="${{ secrets.DB_PORT }}" --user="${{ secrets.DB_USER }}" \
+            --ssl-mode=REQUIRED --single-transaction --no-tablespaces --set-gtid-purged=OFF --column-statistics=0 \
+            "${{ secrets.DB_NAME }}" | gzip > "aquatrace-$STAMP.sql.gz"
+          ls -lh aquatrace-*.sql.gz
+          test "$(gzip -dc aquatrace-*.sql.gz | grep -c 'CREATE TABLE')" -ge 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: aquatrace-*.sql.gz
+          retention-days: 7

@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}
+{% block title %}New complaint #{{ complaint.complaint_id }}{% endblock %}
+{% block heading %}<span style="display:inline-block;background:#ffe4e6;color:#9f1239;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;vertical-align:middle;">✕ Poor</span>&nbsp; New complaint #{{ complaint.complaint_id }}{% endblock %}
+{% block body %}
+<p style="margin:0 0 12px;">A health log just marked <strong>{{ site.site_id }}</strong> as <strong style="color:#be123c;">Poor</strong>{% if score is not none %} (score {{ score }}/10){% endif %}. A complaint was raised automatically and needs a staff member.</p>
+<p style="margin:0 0 4px;">It will escalate if it is not resolved within 48 hours.</p>
+{% endblock %}
+{% block cta %}<a href="{{ complaint_url }}" style="display:inline-block;background:#0891b2;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;">Assign staff →</a>{% endblock %}

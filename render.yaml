@@ -1,0 +1,38 @@
+# Render Blueprint for the API (New → Blueprint → pick this repo).
+# Secrets marked sync:false are asked for in the dashboard; see DEPLOYMENT.md.
+services:
+  - type: web
+    name: aquatrace-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - { key: APP_ENV, value: production }
+      - { key: SECRET_KEY, generateValue: true }
+      - { key: JWT_SECRET_KEY, generateValue: true }
+      - { key: CRON_SECRET, generateValue: true }
+      - { key: DATABASE_URL, sync: false }
+      - { key: DB_SSL, value: "1" }
+      - { key: FRONTEND_URL, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: COLLEGE_EMAIL_DOMAIN, value: bmsit.in }
+      - { key: JWT_COOKIE_SECURE, value: "1" }
+      - { key: JWT_COOKIE_SAMESITE, value: Lax }
+      - { key: STORAGE_BACKEND, value: cloudinary }
+      - { key: CLOUDINARY_URL, sync: false }
+      - { key: MAIL_BACKEND, value: smtp }
+      - { key: MAIL_SERVER, value: smtp-relay.brevo.com }
+      - { key: MAIL_PORT, value: "587" }
+      - { key: MAIL_USE_TLS, value: "1" }
+      - { key: MAIL_USERNAME, sync: false }
+      - { key: MAIL_PASSWORD, sync: false }
+      - { key: MAIL_DEFAULT_SENDER, sync: false }
+      - { key: RUN_SCHEDULER, value: "0" }
+      - { key: ALLOW_DEMO_RESET, value: "1" }
+      - { key: SEED_DEMO_IF_EMPTY, value: "1" }
+      - { key: PROXY_FIX_X_FOR, value: "2" }
+      - { key: WEB_CONCURRENCY, value: "2" }

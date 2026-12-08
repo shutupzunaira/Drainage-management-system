@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/uploads/
+backend/*.db
+# Node
+node_modules/
+frontend/dist/
+frontend/dev-dist/
+frontend/playwright-report/
+frontend/test-results/
+frontend/.debug/
+# Secrets
+.env
+.env.*
+!.env.example
+deploy/.env.prod
+*.pem
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+backups/
+backend/instance/
